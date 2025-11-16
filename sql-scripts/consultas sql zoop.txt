@@ -1,0 +1,64 @@
+Quantidade de Produtos vendidos
+SELECT 
+    COUNT(*) AS quantidade_vendas
+FROM vendas;
+
+Porcentagem dos fornecedores
+SELECT 
+    f.nome,
+    ROUND(SUM(v.total_venda), 2) AS receita_fornecedor,
+    ROUND(
+        100.0 * SUM(v.total_venda) /
+        SUM(SUM(v.total_venda)) OVER (), 2
+    ) AS percentual_participacao
+FROM vendas v
+JOIN itens_venda iv ON iv.venda_id = v.id_venda
+JOIN produtos p ON p.id_produto = iv.produto_id
+JOIN fornecedores f ON f.id_fornecedor = p.fornecedor_id
+GROUP BY f.nome
+ORDER BY receita_fornecedor DESC;
+
+Ticket Médio dos 5 Melhores Clientes
+SELECT 
+    c.nome_cliente,
+    ROUND(SUM(v.total_venda) / COUNT(v.id_venda), 2) AS ticket_medio
+FROM vendas v
+JOIN clientes c ON c.id_cliente = v.cliente_id
+GROUP BY c.nome_cliente
+ORDER BY ticket_medio DESC;
+
+Receita total por mês e ano
+SELECT 
+    strftime('%Y-%m', v.data_venda) AS ano_mes,
+    ROUND(SUM(v.total_venda), 2) AS receita_mensal
+FROM vendas v
+GROUP BY ano_mes
+ORDER BY ano_mes;
+
+Quantidade e porcentagem das vendas de cada produto
+SELECT 
+    p.nome_produto,
+    COUNT(iv.venda_id) AS qtd_vendas,
+    ROUND(
+        100.0 * COUNT(iv.venda_id) / SUM(COUNT(iv.venda_id)) OVER (),
+        2
+    ) AS percentual_participacao
+FROM itens_venda iv
+JOIN produtos p ON p.id_produto = iv.produto_id
+GROUP BY p.nome_produto
+ORDER BY percentual_participacao DESC;
+
+Porcentagem de cada categoria
+SELECT 
+    c.nome_categoria,
+    ROUND(SUM(v.total_venda), 2) AS total_categoria,
+    ROUND(
+        100.0 * SUM(v.total_venda) / SUM(SUM(v.total_venda)) OVER (),
+        2
+    ) AS percentual_categoria
+FROM vendas v
+JOIN itens_venda iv ON iv.venda_id = v.id_venda
+JOIN produtos p ON p.id_produto = iv.produto_id
+JOIN categorias c ON c.id_categoria = p.categoria_id
+GROUP BY c.nome_categoria
+ORDER BY percentual_categoria DESC;
